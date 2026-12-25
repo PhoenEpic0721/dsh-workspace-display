@@ -1,0 +1,20 @@
+name: 提个建议
+description: 说说整理工作区时遇到的麻烦
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: 反馈是公开的。请使用虚构的例子，避免贴出真实项目和私人会话。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你现在要花哪些工夫？
+      placeholder: 我经常需要在两组工作区之间切换，每次都要重新展开好几个组。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 如果能少做一步，你想省掉哪一步？
+    validations:
+      required: true

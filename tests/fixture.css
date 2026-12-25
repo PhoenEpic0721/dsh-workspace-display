@@ -1,0 +1,20 @@
+:root {
+  font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --dsw-alias-label-primary: #232933; --dsw-alias-label-secondary: #586272; --dsw-alias-label-tertiary: #707988;
+  --dsw-alias-state-business-primary: #3567dc; --dsw-alias-state-warning-primary: #a86604;
+  --dsw-alias-interactive-bg-hover: #e9edf3; --dsw-specific-sidebar-fill: #f7f8fa;
+  --dsw-radius-md: 8px; --dsw-radius-lg: 12px; --ds-ease-in-out: ease-in-out;
+  --dsh-sidebar-paint-inset: 2px; --dsh-sidebar-row-padding: 12px; --dsh-sidebar-label-gap: 8px;
+  --dsh-sidebar-inline-padding: 12px; --dsh-scrollbar-width: 8px;
+}
+:root.dark {
+  color-scheme: dark;
+  --dsw-alias-label-primary: #ebeff5; --dsw-alias-label-secondary: #b0b8c7; --dsw-alias-label-tertiary: #98a2b4;
+  --dsw-alias-state-business-primary: #86aaff; --dsw-alias-state-warning-primary: #ffbf5e;
+  --dsw-alias-interactive-bg-hover: #303640; --dsw-specific-sidebar-fill: #1e222a;
+}
+body { margin: 0; background: var(--dsw-specific-sidebar-fill); color: var(--dsw-alias-label-primary); }
+button, input { font: inherit; background: transparent; border: 0; color: inherit; padding: 0; }
+#host { display: flex; flex-direction: column; height: 100vh; padding: 12px; box-sizing: border-box; container-type: size; }
+* { box-sizing: border-box; }
+::-webkit-scrollbar { width: 8px; }

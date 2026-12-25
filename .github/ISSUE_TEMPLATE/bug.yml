@@ -1,0 +1,37 @@
+name: 报告问题
+description: 侧栏显示、点击或安装出现了问题
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 这里的内容会公开。请用虚构的工作区名举例，截图前遮住项目名、完整路径、会话、邮箱和密钥。不要上传整个配置目录。
+  - type: input
+    id: versions
+    attributes:
+      label: 使用的系统、DSH 和插件版本
+      placeholder: Windows 11，DSH 0.4.0-alpha.1，插件 local.6
+    validations:
+      required: true
+  - type: dropdown
+    id: view
+    attributes:
+      label: 分组方式
+      options:
+        - 按工作区
+        - 按工作区树
+        - 单列表
+        - 不确定或还没装好
+  - type: textarea
+    id: steps
+    attributes:
+      label: 你做了哪些操作？
+      placeholder: 先隐藏子工作区，再隐藏上级，最后恢复上级。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 你希望看到什么？实际看到了什么？
+      description: 如果只在某种主题、缩放比例或其他侧栏插件开启时发生，也请告诉我们。
+    validations:
+      required: true

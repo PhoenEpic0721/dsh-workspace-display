@@ -1,0 +1,12 @@
+node_modules/
+lib/client.js
+*.tgz
+.playwright/
+.browser-*/
+coverage/
+.DS_Store
+.env
+.env.*
+*.log
+*.local
+Thumbs.db

@@ -1,0 +1,34 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run build
+      - run: pnpm run check
+      - run: pnpm test
+      - name: Verify the packed distribution
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          pnpm pack --pack-destination "$RUNNER_TEMP/dist"
+          tar -xzf "$RUNNER_TEMP"/dist/*.tgz -C "$RUNNER_TEMP/dist"
+          pkg="$RUNNER_TEMP/dist/package"
+          cmp lib/client.js "$pkg/lib/client.js"
+          for file in LICENSE LICENSE.dsh-workspace LICENSE.fuzzysort docs/preview.png docs/workspace-menu.png docs/after-hiding.png; do
+            cmp "$file" "$pkg/$file"
+          done
+          node tests/host.mjs --package "$pkg"
+          node tests/browser.mjs --chrome google-chrome --client "$pkg/lib/client.js"

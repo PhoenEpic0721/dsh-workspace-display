@@ -1,0 +1,11 @@
+# Keep the host's own workspace enablement and composition intact.
+- insert:
+    - id: dsh-workspace-collapse
+      name: '@local/dsh-workspace-collapse'
+      config:
+        defaultCollapsed: true
+        expandCurrent: true
+        collapseTransientOnLeave: true
+        accordion: false
+        showGroupStatus: true
+        statusBubbleUp: true

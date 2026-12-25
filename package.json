@@ -1,0 +1,73 @@
+{
+  "name": "@local/dsh-workspace-collapse",
+  "version": "0.4.0-alpha.1.local.6",
+  "packageManager": "pnpm@11.25.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PhoenEpic0721/dsh-workspace-display.git"
+  },
+  "bugs": "https://github.com/PhoenEpic0721/dsh-workspace-display/issues",
+  "type": "module",
+  "description": "DSH Workspace Display · Organize workspaces, follow active sessions and restore hidden branches.",
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "check": "node scripts/build-client.mjs --check",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:zoom": "node tests/browser.mjs --zoom",
+    "test:host": "node tests/host.mjs",
+    "prepack": "node scripts/build-client.mjs --check"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.2-alpha.3",
+    "acorn": "8.19.2",
+    "acorn-walk": "8.3.5",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-context-menu": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-react": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-alpha.1"
+  },
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/client.js",
+    "lib/index.js",
+    "lib/options.js",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "LICENSE.dsh-workspace",
+    "LICENSE.fuzzysort",
+    "docs/preview.png",
+    "docs/workspace-menu.png",
+    "docs/after-hiding.png",
+    "docs/guide.md",
+    "docs/maintenance.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "dsh": "0.4.0-alpha.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-session"
+      ],
+      "platform": "web"
+    }
+  }
+}
