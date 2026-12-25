@@ -3,6 +3,7 @@
   <h1>DSH 工作区显示</h1>
   <p><strong>把常用的工作区放在最上面，其他的先藏起来。想用时，点一下就能找回。</strong></p>
   <p>DeepSeek Harness 第三方侧栏插件 · Windows · DSH 0.4.0 Alpha 1</p>
+  <p><a href="https://github.com/PhoenEpic0721/dsh-workspace-display/actions/workflows/check.yml"><img src="https://github.com/PhoenEpic0721/dsh-workspace-display/actions/workflows/check.yml/badge.svg?branch=main" alt="Build and test"></a></p>
   <p><a href="docs/guide.md">安装和使用</a>　·　<a href="docs/maintenance.md">开发指南</a>　·　<a href="CHANGELOG.md">更新记录</a>　·　<a href="https://github.com/PhoenEpic0721/dsh-workspace-display/issues/new/choose">反馈问题</a></p>
 </div>
 
@@ -62,3 +63,4 @@
 本项目原创部分采用 [MIT + NO ANTHROPIC（MITNA-1.0）](LICENSE)。源码公开，许可对 Anthropic 及关联方、通过 Claude 等工具处理本项目的行为有限制。使用和分发前请阅读[完整条款](LICENSE)。
 
 第三方代码沿用各自的 MIT 许可，包括 [DeepSeek Harness 工作区组件](LICENSE.dsh-workspace) 和 [fuzzysort](LICENSE.fuzzysort)。
+
