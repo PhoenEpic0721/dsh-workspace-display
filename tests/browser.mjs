@@ -44,16 +44,17 @@ await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port
 const profile = fs.mkdtempSync(path.join(output, '.browser-'))
 const chromeArgs = ['--headless=new','--window-size=1000,1100','--disable-gpu','--disable-background-networking','--no-first-run',
-  '--no-default-browser-check','--disable-extensions','--disable-sync','--remote-debugging-pipe','--user-data-dir='+profile,'about:blank']
-if (process.env.CI === 'true') chromeArgs.push('--no-sandbox','--disable-dev-shm-usage')
+  '--no-default-browser-check','--disable-extensions','--disable-sync','--remote-debugging-pipe','--user-data-dir='+profile]
+if (process.platform === 'linux' && process.env.CI === 'true') chromeArgs.push('--no-sandbox','--disable-dev-shm-usage')
+chromeArgs.push('about:blank')
 const browser = spawn(chrome, chromeArgs,
   { windowsHide: true, stdio: ['ignore','ignore','ignore','pipe','pipe'] })
 const waiting = new Map(), errors = []
 let sequence = 0, buffer = ''
-function call(method, params = {}, sessionId) {
+function call(method, params = {}, sessionId, timeout = 12000) {
   const id = ++sequence
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { waiting.delete(id); reject(Error('Timed out: ' + method)) }, 12000)
+    const timer = setTimeout(() => { waiting.delete(id); reject(Error('Timed out after ' + timeout + ' ms: ' + method)) }, timeout)
     waiting.set(id, result => {
       clearTimeout(timer)
       if (result.error) reject(Error(result.error.message))
@@ -76,8 +77,21 @@ browser.stdio[4].on('data', chunk => {
   }
 })
 
-async function page(query) {
-  const { targetId } = await call('Target.createTarget', { url: 'about:blank' })
+// Process creation can precede the first browser window by several seconds on CI.
+// Reuse the blank tab in this test's fresh profile. Keep ordinary command and UI
+// deadlines independent from the cold launch and creation of subsequent tabs.
+const launchTimeout = 45000
+async function startupPage() {
+  const started = Date.now()
+  const { product } = await call('Browser.getVersion', {}, undefined, launchTimeout)
+  const { targetInfos } = await call('Target.getTargets')
+  const blank = targetInfos.find(info => info.type === 'page' && info.url === 'about:blank')
+  console.log(product, 'ready in', Date.now() - started, 'ms, initial blank tab:', Boolean(blank))
+  return blank?.targetId
+}
+
+async function page(query, initialTarget) {
+  const targetId = initialTarget ?? (await call('Target.createTarget', { url: 'about:blank' }, undefined, launchTimeout)).targetId
   const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true })
   const send = (method, params) => call(method, params, sessionId)
   await send('Runtime.enable')
@@ -97,7 +111,7 @@ async function page(query) {
     throw Error('Timeout ' + expression + ' ' + await evaluate('document.body.innerText.slice(0,350)'))
   }
   await until('!!document.querySelector("[data-wd=main]")')
-  return { send, evaluate, until }
+  return { send, evaluate, until, close: () => call('Target.closeTarget', { targetId }) }
 }
 const report = []
 const pointerChecks = []
@@ -135,8 +149,10 @@ async function preview({ send, evaluate }) {
 }
 try {
   await once(browser,'spawn')
-  await captureGroupStatus(await page('?summary'), output)
+  const comparison = await page('?summary', await startupPage())
+  await captureGroupStatus(comparison, output)
   const a = await page('')
+  await comparison.close()
   if (process.argv.includes('--zoom')) await verifyZoom(a, output)
   const b = await page('?en')
   const { evaluate: run, until, send } = a
