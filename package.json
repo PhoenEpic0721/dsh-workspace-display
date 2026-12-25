@@ -10,7 +10,7 @@
   },
   "bugs": "https://github.com/PhoenEpic0721/dsh-workspace-display/issues",
   "type": "module",
-  "description": "DSH Workspace Display · Organize workspaces, follow active sessions and restore hidden branches.",
+  "description": "See session status on collapsed DSH workspace headers, pin or hide workspaces, and find the current session.",
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "check": "node scripts/build-client.mjs --check",
@@ -48,6 +48,7 @@
     "LICENSE",
     "LICENSE.dsh-workspace",
     "LICENSE.fuzzysort",
+    "docs/group-status.png",
     "docs/preview.png",
     "docs/workspace-menu.png",
     "docs/after-hiding.png",
