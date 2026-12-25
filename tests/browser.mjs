@@ -42,8 +42,10 @@ server.listen(0,'127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port
 const profile = fs.mkdtempSync(path.join(output, '.browser-'))
-const browser = spawn(chrome, ['--headless=new','--window-size=1000,1100','--disable-gpu','--disable-background-networking','--no-first-run',
-  '--no-default-browser-check','--disable-extensions','--disable-sync','--remote-debugging-pipe','--user-data-dir='+profile,'about:blank'],
+const chromeArgs = ['--headless=new','--window-size=1000,1100','--disable-gpu','--disable-background-networking','--no-first-run',
+  '--no-default-browser-check','--disable-extensions','--disable-sync','--remote-debugging-pipe','--user-data-dir='+profile,'about:blank']
+if (process.env.CI === 'true') chromeArgs.push('--no-sandbox','--disable-dev-shm-usage')
+const browser = spawn(chrome, chromeArgs,
   { windowsHide: true, stdio: ['ignore','ignore','ignore','pipe','pipe'] })
 const waiting = new Map(), errors = []
 let sequence = 0, buffer = ''
@@ -364,3 +366,4 @@ try {
     fs.rmSync(profile, { recursive:true, force:true, maxRetries:3 })
   }
 }
+
