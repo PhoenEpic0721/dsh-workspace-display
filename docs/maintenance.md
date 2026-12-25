@@ -20,6 +20,12 @@ pnpm pack
 
 构建、宿主和浏览器测试均支持 `--host <依赖所在目录>`。解开插件包后，使用 `node tests/host.mjs --package package` 和 `node tests/browser.mjs --client package/lib/client.js` 复测。仓库不跟踪构建产物 `lib/client.js`。
 
+### 更新组头对照图
+
+`pnpm run test:browser` 会在独立浏览器里用同一批虚构会话，依次截取插件和卸载后的原版工作区行。生成的 `.playwright/group-status.png` 已在截图外加上图例。检查两边的名称、文件夹、图标位置和中文字体后，再用它更新 [docs/group-status.png](group-status.png)。图片随安装包分发。
+
+适配新版时，先确认原生组头是否已有状态提示。如果原版已经支持，重新比较它的优先级、子工作区汇总和隐藏分区行为，避免出现两套图标。同时更新首页对原版的描述。源码中的 `tests/group-status.mjs` 检查四种提示、组内优先级、展开时撤下提示以及卸载后原生行的恢复。
+
 打包前核对原创部分的 [MITNA-1.0](../LICENSE) 和两份第三方许可。安装包内必须保留全部三份文件。`private` 字段用于避免意外发布到 npm。
 
 ## 数据与操作边界
