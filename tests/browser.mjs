@@ -9,6 +9,7 @@ import { once } from 'node:events'
 import { stripTypeScriptTypes } from 'node:module'
 import { desktopSource } from '../scripts/alpha1.mjs'
 import { verifyZoom } from './zoom.mjs'
+import { captureGroupStatus } from './group-status.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -134,6 +135,7 @@ async function preview({ send, evaluate }) {
 }
 try {
   await once(browser,'spawn')
+  await captureGroupStatus(await page('?summary'), output)
   const a = await page('')
   if (process.argv.includes('--zoom')) await verifyZoom(a, output)
   const b = await page('?en')

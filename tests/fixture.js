@@ -35,17 +35,33 @@ window.runFixture = () => {
   }
   const React = load(reactId, 'client.react.js')
   const ReactDOM = load(reactId, 'client.react-dom-client.js')
+  // The full DSH shell normally registers the SVGs used by native row icons.
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.style.position = 'absolute'
+  svg.style.width = svg.style.height = '0'
+  const parser = new DOMParser()
+  for (const [id, source] of Object.entries(load(primitives).ICON_SYMBOLS)) {
+    const icon = parser.parseFromString(source, 'image/svg+xml').documentElement
+    const symbol = document.createElementNS(svg.namespaceURI, 'symbol')
+    symbol.id = id
+    for (const attr of icon.attributes) symbol.setAttribute(attr.name, attr.value)
+    symbol.append(...icon.childNodes)
+    svg.append(symbol)
+  }
+  document.body.prepend(svg)
   const native = load(workspaceId)
   const plugin = load('@local/dsh-workspace-collapse')
   const params = new URLSearchParams(location.search)
   const en = params.has('en')
+  const summary = params.has('summary')
   const now = Date.now()
   const data = [
     ['studio', 'Studio', '设计工作台', 'Design studio', ['A','B','C']],
     ['ui', 'Studio/ui', '界面组件', 'UI components', ['D']],
     ['desk', 'Desk', '桌面客户端', 'Desktop client', ['E','F']],
     ['lab', 'Lab', '交互实验室', 'Interaction lab', ['G']],
-    ['docs', 'Docs', '产品文档与开发者体验指南', 'Documentation and developer experience', ['H','I']],
+    ['docs', 'Docs', summary ? '产品文档' : '产品文档与开发者体验指南', 'Documentation and developer experience', ['H','I']],
     ['notes', 'Notes', '随手记', 'Quick notes', []],
     ['old', 'Archive', '旧版探索', 'Early studies', ['J']],
     ['year', 'Archive/2024', '年度回顾', 'Retrospective', ['K']],
@@ -58,7 +74,7 @@ window.runFixture = () => {
   const ids = items.flatMap(w => w.sessionIds)
   const byId = Object.fromEntries(ids.map((id, i) => [id, {
     id, title: names[i], blank: false, updatedAt: now - 60000 * (4 + i * 7), running: id === 'E',
-    retainedBy: { mainView: i === 0 ? 1 : 0 }, cwd: '/demo',
+    retainedBy: { mainView: !summary && i === 0 ? 1 : 0 }, cwd: '/demo',
   }]))
   const list = { phase: 'ready', state: 'ready', ids, byId, projectionsBySession: {} }
   const workspaces = { phase: 'ready', state: 'ready', items, archivedSessionIds: [], pinnedSessionIds: [] }
@@ -78,7 +94,7 @@ window.runFixture = () => {
     },
   }
   const storageKey = 'dsh-workspace-collapse.display.v1'
-  if (localStorage.getItem(storageKey) === null) localStorage.setItem(storageKey, JSON.stringify({ version: 1, top: ['studio'], hidden: ['old'] }))
+  if (localStorage.getItem(storageKey) === null) localStorage.setItem(storageKey, JSON.stringify({ version: 1, top: summary ? [] : ['studio'], hidden: ['old'] }))
   plugin.apply({ get: name => services[name], effect: fn => { dispose = fn() } })
   if (native === entry.component) throw Error('Adapter did not mount')
   const values = {
