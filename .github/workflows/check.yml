@@ -31,7 +31,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP"/dist/*.tgz -C "$RUNNER_TEMP/dist"
           pkg="$RUNNER_TEMP/dist/package"
           cmp lib/client.js "$pkg/lib/client.js"
-          for file in LICENSE LICENSE.dsh-workspace LICENSE.fuzzysort docs/preview.png docs/workspace-menu.png docs/after-hiding.png; do
+          for file in LICENSE LICENSE.dsh-workspace LICENSE.fuzzysort README.md docs/*.png docs/*.md; do
             cmp "$file" "$pkg/$file"
           done
           node tests/host.mjs --package "$pkg"
