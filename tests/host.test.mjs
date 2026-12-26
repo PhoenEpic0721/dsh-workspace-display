@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { apply, name, inject } from '../lib/index.js'
 import { defaults, CONFIG_KEY, optionsFrom } from '../lib/options.js'
 import { mount } from '../src/mount.js'
-import { adapt } from '../scripts/alpha1.mjs'
+import { adapt } from '../scripts/alpha2.mjs'
 
 test('stable host identity, no boot dependencies', () => {
   assert.equal(name,'@local/dsh-workspace-collapse')

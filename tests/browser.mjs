@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { once } from 'node:events'
 import { stripTypeScriptTypes } from 'node:module'
-import { desktopSource } from '../scripts/alpha1.mjs'
+import { desktopSource } from '../scripts/alpha2.mjs'
 import { verifyZoom } from './zoom.mjs'
 import { captureGroupStatus } from './group-status.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -130,7 +130,7 @@ async function preview({ send, evaluate }) {
     style.textContent = 'body{background:#e9edf4;padding:24px 32px;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;color:#273347}header{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:600}header span{margin-left:auto;font-size:14px;color:#56647c;font-weight:500}main{display:flex;justify-content:space-between;margin-top:24px}figure{margin:0}figure img{display:block;border-radius:14px;box-shadow:0 0 0 1px #13284c0e,0 8px 16px -8px #25467824}figcaption{margin-top:13px;color:#58677e}'
     document.head.append(style)
     const header = document.createElement('header')
-    header.innerHTML = '<img width="34" height="34" src="${logo}">Workspace Display<span>DSH 0.4.0 Alpha 1</span>'
+    header.innerHTML = '<img width="34" height="34" src="${logo}">Workspace Display<span>DSH 0.4.0 Alpha 2</span>'
     const main = document.createElement('main')
     document.body.append(header, main)
     for (const item of ${JSON.stringify(examples)}) {
@@ -151,6 +151,29 @@ try {
   await once(browser,'spawn')
   const comparison = await page('?summary', await startupPage())
   await captureGroupStatus(comparison, output)
+  const search = await page('?stream')
+  const typeQuery = async text => {
+    await search.evaluate(`document.querySelector('input[placeholder="搜索会话"]').select()`)
+    await search.send('Input.insertText',{text})
+  }
+  await search.evaluate(`document.querySelector('button[aria-label="search.sessions.aria"]').click()`)
+  await search.until('document.activeElement.tagName==="INPUT"')
+  await typeQuery('cancelme')
+  await search.until('window.lastWorkspaceSearch?.query==="cancelme"')
+  await typeQuery('needle')
+  await search.until('window.cancelled && document.body.innerText.includes("正文needleB")')
+  assert.equal(await search.evaluate('lastWorkspaceSearch.archived'), 'exclude')
+  await search.evaluate(`document.querySelector('button[aria-label="search.more"]').click()`)
+  await search.until('document.body.innerText.includes("正文needleD")')
+  assert.deepEqual(await search.evaluate('lastWorkspaceSearch.seen'),['A','B'])
+  for (const [mode,expected] of [['show','include'],['only','only']]) {
+    await search.evaluate('demo.view.archivedFilter="'+mode+'";demo.render()')
+    await search.until('lastWorkspaceSearch.archived==="'+expected+'" && document.body.innerText.includes("正文needleI")')
+    assert.equal(await search.evaluate('document.body.innerText.includes("正文needleA")'), mode==='show')
+    assert.equal(await search.evaluate('document.body.innerText.includes("正文cancelme")'),false)
+  }
+  await search.close()
+  console.log('Native workspace search passed: streamed text, cancellation, continuation and all three archive filters')
   const a = await page('')
   await comparison.close()
   if (process.argv.includes('--zoom')) await verifyZoom(a, output)
