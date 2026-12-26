@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-workspace-collapse",
-  "version": "0.4.0-alpha.1.local.6",
+  "version": "0.4.0-alpha.2.local.6",
   "packageManager": "pnpm@11.25.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
@@ -21,13 +21,13 @@
     "prepack": "node scripts/build-client.mjs --check"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.2-alpha.3",
+    "@deepseek-ai/cordis": "4.2.2-alpha.4",
     "acorn": "8.19.2",
     "acorn-walk": "8.3.5",
-    "@deepseek-ai/dsh-client-ui-workspace": "0.4.0-alpha.1",
-    "@deepseek-ai/dsh-client-ui-context-menu": "0.4.0-alpha.1",
-    "@deepseek-ai/dsh-client-ui-react": "0.4.0-alpha.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-alpha.1"
+    "@deepseek-ai/dsh-client-ui-workspace": "0.4.0-alpha.2",
+    "@deepseek-ai/dsh-client-ui-context-menu": "0.4.0-alpha.2",
+    "@deepseek-ai/dsh-client-ui-react": "0.4.0-alpha.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-alpha.2"
   },
   "main": "lib/index.js",
   "exports": {
@@ -57,7 +57,7 @@
     "CHANGELOG.md"
   ],
   "engines": {
-    "dsh": "0.4.0-alpha.1"
+    "dsh": "0.4.0-alpha.2"
   },
   "dsh": {
     "bundle": {

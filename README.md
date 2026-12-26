@@ -2,7 +2,7 @@
   <img src="icon.svg" width="64" height="64" alt="">
   <h1>DSH 工作区显示</h1>
   <p><strong>收起工作区，组头也会显示状态。扫一眼就知道哪个项目在等你。</strong></p>
-  <p>DeepSeek Harness 第三方侧栏插件 · Windows · DSH 0.4.0 Alpha 1</p>
+  <p>DeepSeek Harness 第三方侧栏插件 · Windows · DSH 0.4.0 Alpha 2</p>
   <p><a href="https://github.com/PhoenEpic0721/dsh-workspace-display/actions/workflows/check.yml"><img src="https://github.com/PhoenEpic0721/dsh-workspace-display/actions/workflows/check.yml/badge.svg?branch=main" alt="Build and test"></a></p>
   <p><a href="docs/guide.md">安装和使用</a>　·　<a href="docs/maintenance.md">开发指南</a>　·　<a href="CHANGELOG.md">更新记录</a>　·　<a href="https://github.com/PhoenEpic0721/dsh-workspace-display/issues/new/choose">反馈问题</a></p>
 </div>
@@ -15,7 +15,7 @@
 
 你让几个 Agent 同时干活，把工作区都收起来，腾出地方看手头的对话。过了十分钟才发现，其中一个 Agent 一直在等你批准操作。
 
-原版 DSH 0.4.0 Alpha 1 能在**会话那一行**显示状态。工作区一收起，这些会话就看不见了，工作区名称那一行也没有汇总提示。想知道哪个项目需要你，只好挨个展开看。
+原版 DSH 0.4.0 Alpha 2 能在**会话那一行**显示状态。工作区一收起，这些会话就看不见了，工作区名称那一行也没有汇总提示。想知道哪个项目需要你，只好挨个展开看。
 
 装上插件后，收起工作区，看看**组头右侧**就行。比如上图里，「设计工作台」有一个任务还在跑，另一个在等你确认。组头会优先亮起黄色三角，提醒你先看这里。展开后，汇总图标让位给会话数，你可以逐条查看进度。
 
@@ -56,7 +56,7 @@
 
 ![DSH 重载后保留了工作区置顶和隐藏设置](docs/after-hiding.png)
 
-这两张图截自独立的 DSH 网页测试环境。最上面的「桌面客户端」也保留了图钉。
+这两张操作示例图沿用 Alpha 1 的独立 DSH 网页测试环境。最上面的「桌面客户端」也保留了图钉。
 
 </details>
 
@@ -66,16 +66,16 @@
 | --- | --- |
 | 让常用项目排在前面 | 鼠标移到工作区名称上，点图钉。同一层里，它就排在没置顶的项目之前。再点一次取消。 |
 | 找到眼前这段对话 | 点顶部的准星。即使所在的工作区已收起或隐藏，也会临时展开到这条会话。 |
-| 只查一条旧消息 | 照常用 DSH 搜索。打开结果后，原先隐藏的项目仍归在「已隐藏」里。 |
+| 只查一条旧消息 | 用 DSH 搜索会话正文，结果会分批出现。换关键词会取消上一次搜索。打开结果后，原先隐藏的项目仍归在「已隐藏」里。 |
 | 快速收起一长串会话 | 点准星旁的收展按钮。它只管当前分区和筛选范围里的工作区。 |
 
 **隐藏只改变侧栏里显示什么。** 它不会归档会话、移动文件或改变权限。能访问会话的人仍然能搜到它。
 
 ## 怎么装？
 
-当前是候选版 `0.4.0-alpha.1.local.6`，适配 Windows 版 [DSH 0.4.0 Alpha 1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.1)。请先核对版本。GitHub 的 **Download ZIP** 下载的是源码，照着[安装指南](docs/guide.md)就能打出 DSH 使用的 `.tgz` 插件包。
+当前版本 `0.4.0-alpha.2.local.6` 仅适配 Windows 版 [DSH 0.4.0 Alpha 2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.2)。GitHub 的 **Download ZIP** 下载的是源码，照着[安装指南](docs/guide.md)就能打出 DSH 使用的 `.tgz` 插件包。还在使用 Alpha 1 的话，请用 [Alpha 1 对应的源码](https://github.com/PhoenEpic0721/dsh-workspace-display/tree/edd4ba6a0956dae441bb3144841255a580af88b1)。
 
-四种组头状态和收展切换已在隔离浏览器中用模拟会话验证。置顶、隐藏、刷新、恢复与撤销也在独立的 DSH 网页环境里跑过。正式 Electron 桌面和多个侧栏插件一起启用时的表现还需验证。建议先拿测试工作区试用。
+已在隔离浏览器里用模拟会话验证四种组头状态、置顶、隐藏、恢复、撤销，以及 Alpha 2 的分批搜索和归档筛选。真实会话与多个侧栏插件一起启用时的表现仍需验证。建议先拿测试工作区试用。
 
 ## 谁写的？
 
