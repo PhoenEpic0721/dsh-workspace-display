@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { cssPrefixes, desktopSource, sha256 } from '../scripts/alpha1.mjs'
+import { cssPrefixes, desktopSource, sha256 } from '../scripts/rc1.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const arg = (flag, fallback) => process.argv.includes(flag) ? process.argv[process.argv.indexOf(flag) + 1] : fallback
@@ -22,8 +22,12 @@ ctx.emit('webserver/index-inject',after)
 assert.equal(after.length,0)
 
 const desktop = desktopSource(fs.readFileSync(path.join(peers,'dsh-client-ui-workspace/lib/client.js')))
+assert.equal(sha256(desktop),'c249ec61f269e4434ff8c8c07ac42847eee9713354525cba2b11409e927ccbc9')
 let npm = desktop
-for (const [from,to] of Object.entries(cssPrefixes)) npm = npm.replaceAll(to + '_',from + '_')
-assert.equal(sha256(npm),'4b73504dc86cca46eead9047aa3358f8fd9412fee5f9439a7271dfa5f7cb7f57')
-assert.equal(desktopSource(Buffer.from(npm)),desktop)
-console.log('Verified Cordis activation and disposal, npm and Windows Desktop build fingerprints')
+for (const [from, to] of Object.entries(cssPrefixes)) npm = npm.replaceAll(to + '_', from + '_')
+assert.equal(sha256(npm),'d101ea70769432e33c76cf24d3d6592d712356b53fdfe313ae06e185309661fc')
+for (const source of [npm, desktop]) {
+  assert.equal(desktopSource(Buffer.from(source)), desktop)
+  assert.throws(() => desktopSource(Buffer.from(source + ' ')), /Unreviewed/)
+}
+console.log('Verified Cordis activation and disposal, RC1 npm and Windows Desktop builds and rejection of modified inputs')

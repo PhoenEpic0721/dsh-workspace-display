@@ -83,6 +83,8 @@ window.runFixture = () => {
   const noop = () => {}
   const entry = { component: native, store: {}, children: { 'sidebar.workspaces.directoryFlow': {} } }
   const notifications = [], reorder = [], opened = [], menus = [], created = []
+  let searchRequest = 0
+  if(params.has('stream')) workspaces.archivedSessionIds = ['I']
   const trigger = createContextMenuBindings(target => menus.push(target.value.workspaceId), () => true)
   let menu, dispose, stopWatching
   const observed = []
@@ -113,15 +115,33 @@ window.runFixture = () => {
     useWorkspaceActionRequest: fn => fn(null), useContextMenu: () => trigger,
     useContextMenuOpener: fn => fn(null), useDirectoryFlow: fn => fn(false), useHostInfo: fn => fn({ home: '/demo' }),
     useHeaderActionCount: fn => fn(0), useShortcuts: fn => fn([]),
-    useWorkspaceShortcuts: fn => fn({ searchRequest: 0, addRequested: false, directoryBusy: false }),
-    requestSearch: noop, requestAddWorkspace: noop, closeAddWorkspace: noop, setDirectoryBusy: noop,
+    useWorkspaceShortcuts: fn => fn({ searchRequest, addRequested: false, directoryBusy: false }),
+    requestSearch: () => { searchRequest++; render() }, requestAddWorkspace: noop, closeAddWorkspace: noop, setDirectoryBusy: noop,
     settleWorkspaceAction: noop, expandSidebar: noop, startSession: () => { created.push(true) }, requestSessionRename: noop,
     open: id => {
       opened.push(id)
       for (const session of Object.values(byId)) session.retainedBy.mainView = Number(id === session.id)
       render()
     }, insertWorkspaceBefore: async (...args) => { reorder.push(args) },
-    searchSessions: async () => ({ items: [], hasMore: false }), searchResultLimit: 20, notifyArchivedNotOpenable: noop,
+    useSearchRetryMs: f=>f(200), useSearchRetryMaxMs: f=>f(800), collapsed:false,
+    async *searchSessions(request, signal) {
+      if(signal.aborted)return
+      window.lastWorkspaceSearch = request
+      if(params.has('stream')) {
+        const item = sessionId => ({ sessionId, field:'response', snippet:'正文'+request.query+sessionId, highlights:[{start:2,end:2+request.query.length}] })
+        if(request.query==='cancelme') {
+          await new Promise(resolve=>signal.addEventListener('abort',()=>{window.cancelled=true;resolve()},{once:true}))
+          yield {type:'matches',items:[item('C')]}
+          return
+        }
+        const ids = request.archived==='only'?['I']:request.expanded?['D']:request.archived==='include'?['A','I']:['A','B']
+        for(const id of ids) yield {type:'matches',items:[item(id)]}
+        yield {type:'done',complete:true,available:true,hasMore:!request.expanded && request.archived==='exclude'}
+        return
+      }
+      yield { type: 'matches', items: [] }
+      yield { type: 'done', complete: true, available: true, hasMore: false }
+    }, searchResultLimit: 20, notifyArchivedNotOpenable: noop,
     renderSlot: () => null, renderFactorySlot: (name, values) => name === 'contextMenu.button'
       ? React.createElement('button', { type:'button',style:{width:24,height:24},'aria-label':values.label,
           onClick(event) { event.stopPropagation(); menus.push(values.target.value.workspaceId) } }, '···') : null,

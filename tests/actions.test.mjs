@@ -30,6 +30,14 @@ function queued() {
   } }
 }
 
+test('workspace menu leaves single-group expansion to the native row', () => {
+  const { actions, runtime } = queued()
+  const ids = () => actions.menu('lab')[0].children.map(item => item.id)
+  assert.deepEqual(ids(), ['pin', 'visibility'])
+  runtime.current.expanded.lab = true
+  assert.deepEqual(ids(), ['pin', 'visibility'])
+})
+
 test('queued bulk expansion cannot touch workspaces after switching to archives', async () => {
   const { runtime, actions, notices, finish } = queued()
   const task = actions.bulk(true)

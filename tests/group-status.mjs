@@ -19,7 +19,7 @@ export async function captureGroupStatus({ send, evaluate, until }, output) {
   `)
   await until('document.querySelectorAll(".wd-status").length === 4')
   const expected = ['等待处理', '失败未读', '运行中', '完成未读']
-  async function capture({ native = false } = {}) {
+  async function capture() {
     const bounds = await evaluate(`(async () => {
       await document.fonts.ready
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -33,7 +33,7 @@ export async function captureGroupStatus({ send, evaluate, until }, output) {
     })()`)
     assert.deepEqual(bounds.map(r => r.key), ['studio','desk','lab','docs'].map(id => 'workspace:' + id))
     assert.deepEqual(bounds.map(r => r.title), ['设计工作台','桌面客户端','交互实验室','产品文档'])
-    if (native) assert(bounds.every(r => r.folder), 'Missing DSH folder icon')
+    assert(bounds.every(r => r.folder), 'Both views must use the native DSH folder')
     assert(bounds.every(r => r.open === 'false'))
     const y = Math.floor(bounds[0].y) - 6
     const height = Math.ceil(bounds.at(-1).bottom) + 6 - y
@@ -52,7 +52,7 @@ export async function captureGroupStatus({ send, evaluate, until }, output) {
   assert.equal(await evaluate('!!document.querySelector("[data-wd-row=studio] .wd-status")'), false)
   await evaluate('demo.disposePlugin(); demo.render()')
   await until(`!document.querySelector('[data-wd-root]') && !!document.querySelector('[data-row-key="workspace:studio"]')`)
-  const native = await capture({ native:true })
+  const native = await capture()
   assert(native.labels.every(label => label === null))
   await evaluate('demo.dispose(); localStorage.removeItem(demo.storageKey)')
   const height = Math.max(enabled.height, native.height)
