@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import { createRequire } from 'node:module'
-import { adapt, version, sha256 } from './alpha1.mjs'
+import { adapt, version, sha256 } from './rc1.mjs'
 import { bundle } from './modules.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))

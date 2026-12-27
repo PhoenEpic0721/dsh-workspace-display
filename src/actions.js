@@ -76,7 +76,6 @@ export function commands(runtime, view) {
     const root = model.roots.get(id)
     const pinned = model.pinned.has(id)
     const children = [
-      { id: 'expansion', label: expanded[id] ? t.fold : t.unfold, run: () => fold(id, !expanded[id]) },
       { id: 'pin', label: pinned ? t.unpin : t.pin, disabled: state.locked, run: () => flag('top', id, !pinned) },
       { id: 'visibility', label: root === undefined ? t.hide : root === id ? t.restore : t.restoreParent,
         disabled: state.locked, run: () => flag('hidden', root ?? id, root === undefined) },

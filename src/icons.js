@@ -11,14 +11,11 @@ const paths = {
   waiting: 'M12 3 2.5 20h19L12 3ZM12 9v4m0 3v.1',
   failure: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9l6 6m0-6-6 6',
   unread: 'M5 12l4 4L19 6',
-  arrow: 'm9 6 6 6-6 6',
-  folder: 'M2.5 7a2 2 0 0 1 2-2H10l2.5 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z',
-  open: 'M3 17V6.5a2 2 0 0 1 2-2h5l2.5 2.6h6A1.5 1.5 0 0 1 20 8.6V10M3 18l2.6-7a1 1 0 0 1 1-.7H22l-2.7 7.5a2 2 0 0 1-1.9 1.3H4a1 1 0 0 1-1-1.1Z',
 }
 
 export function icons(h) {
   return (name, size = 16) => h('svg', {
     viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
-    strokeWidth: name === 'arrow' ? 2.5 : 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+    strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
   }, h('path', { d: paths[name] }))
 }

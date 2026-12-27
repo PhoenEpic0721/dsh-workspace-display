@@ -1,23 +1,24 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 
-export const version = '0.4.0-alpha.1'
+export const version = '0.4.0-rc.1'
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
-const fingerprint = 'c69e170eec874a28eec24cd2e1c14fd254c885faaaf45e6ce8201c8e8bbbe1a8'
-const npmFingerprint = '4b73504dc86cca46eead9047aa3358f8fd9412fee5f9439a7271dfa5f7cb7f57'
+const fingerprint = 'c249ec61f269e4434ff8c8c07ac42847eee9713354525cba2b11409e927ccbc9'
+const npmFingerprint = 'd101ea70769432e33c76cf24d3d6592d712356b53fdfe313ae06e185309661fc'
 export const cssPrefixes = { '_G5b-a':'ZOVoma', BG3sLa:'A9_Roa', bhn1Oq:'GAkraW', YDXeBa:'wnFoaW' }
 
-// Windows Desktop and npm used different CSS module salts for the same commit.
-// Never normalize an unrecognized build. Recheck the entire normalized artifact.
+// The two reviewed RC1 builds differ only in CSS module prefixes.
+// Verify the input before mapping, then verify every byte against Windows Desktop.
 export function desktopSource(bytes) {
-  if (sha256(bytes) === fingerprint) return bytes.toString('utf8')
-  assert.equal(sha256(bytes), npmFingerprint, 'Unreviewed DSH workspace bundle')
+  const hash = sha256(bytes)
+  if (hash === fingerprint) return bytes.toString('utf8')
+  assert.equal(hash, npmFingerprint, 'Unreviewed DSH workspace bundle')
   let source = bytes.toString('utf8')
-  for (const [from,to] of Object.entries(cssPrefixes)) source = source.replaceAll(from + '_', to + '_')
+  for (const [from, to] of Object.entries(cssPrefixes)) source = source.replaceAll(from + '_', to + '_')
   assert.equal(sha256(source), fingerprint, 'Desktop CSS normalization drift')
   return source
 }
-const browserHash = '312e15aee8fc772ee256898afff493bbdc502ee5679338270396f47e6cd3d68e'
+const browserHash = '0566cc8bec4f4722a04b1a2f0825e329b9be3fa8d1ab0fc8699441e4da6dd87c'
 
 // Follow references between top-level declarations in this one verified factory.
 // Conservatively retain shadowed names. The two initializers belong to native fuzzy search.
@@ -74,7 +75,7 @@ export function adapt(bytes, require) {
     'statuses:useSessionStatus(s=>s),panelActive:usePanelInfo(s=>s.activePanelId!==null),locale:t(`section.workspaces`)});' +
     'return bridge.wrap(wd,(0,react_jsx_runtime.jsxs)(`div`,{"data-wd-root":"",className:clsx(WorkspaceBrowser_module_css_default.root,')
   replace('workspaceActionRequest.workspaceId}`)]})}', 'workspaceActionRequest.workspaceId}`)]}))}')
-  const viewport = '(0,react_jsx_runtime.jsx)(`div`,{ref:wide?bindScrollerRef:'
+  const viewport = '(0,react_jsx_runtime.jsxs)(`div`,{ref:wide?bindScrollerRef:'
   replace(viewport, '!searchExpanded&&react.createElement(bridge.Toolbar),'+viewport)
   replace('groupBy===`flat`?(0,react_jsx_runtime.jsx)(FlatList,', 'wd.flat?(0,react_jsx_runtime.jsx)(FlatList,')
   replace('nestWorkspaces:groupBy===`workspace-tree`', 'nestWorkspaces:wd.nested')
@@ -111,14 +112,18 @@ export function adapt(bytes, require) {
   // Spreading custom props before getTriggerProps silently discards arrow keys.
   replace('displayTitle:label}},void 0,menuOpener),draggable:drag',
     'displayTitle:label}},bridge.useRow(group),menuOpener),draggable:drag')
-  between('(0,react_jsx_runtime.jsx)(`span`,{className:clsx(Rows_module_css_default.slot,Rows_module_css_default.folder,',
-    '(0,react_jsx_runtime.jsx)(`span`,{className:Rows_module_css_default.projectText,',
-    'react.createElement(bridge.Disclosure,{expanded:row.expanded}),')
+  // Keep RC1's folder, chevron and toggle handler intact.
   // Native buttons appear on hover. Keep both the visual and keyboard order stable
   // by putting the always-visible pin/restore target after that action strip.
   const actions = 'className:Rows_module_css_default.rowActions,children:[workspaceMenuTarget'
   replace(actions, '"data-wd-actions":"",'+actions)
   const rowEnd = ']})]});if(row.createdAt===void 0)return ownRow;'
   replace(rowEnd, ']}),react.createElement(bridge.Mark,{group})]});if(row.createdAt===void 0)return ownRow;')
+  // Preserve RC1's request cancellation, streamed results and archive filtering.
+  const start = browser.indexOf('const archivedSearch=')
+  const end = browser.indexOf('},[collapsed,normalizedQuery,archivedSearch', start)
+  assert(start >= 0 && end > start, 'Native search effect not found')
+  const search = browser.slice(start, end)
+  assert(search.includes('for await(const frame of frames)') && body.includes(search), 'Native search effect changed')
   return { browser, body: body + '\nreturn WorkspaceBrowser;' }
 }

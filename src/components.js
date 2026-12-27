@@ -64,11 +64,6 @@ export function components(React, runtime) {
       } }, d.strings.show))
   }
 
-  function Disclosure({ expanded }) {
-    return h('span', { className: 'wd-disclosure', 'aria-hidden': true },
-      icon('arrow', 13), icon(expanded ? 'open' : 'folder', 17))
-  }
-
   function Mark({ group }) {
     const d = useDesk()
     const id = group.key
@@ -139,5 +134,5 @@ export function components(React, runtime) {
       },
     }
   }
-  return { useSidebar: controller(React, runtime), useDesk, useRow, wrap, Toolbar, Mark, Disclosure, Empty }
+  return { useSidebar: controller(React, runtime), useDesk, useRow, wrap, Toolbar, Mark, Empty }
 }

@@ -2,7 +2,7 @@ const labels = {
   en: {
     toolbar: 'Workspace display', main: 'Visible', hidden: 'Hidden', undo: 'Undo',
     locate: 'Reveal current session', session: 'session',
-    collapse: 'Collapse all', expand: 'Expand all', fold: 'Collapse', unfold: 'Expand',
+    collapse: 'Collapse all', expand: 'Expand all',
     hide: 'Hide branch', restore: 'Restore branch', restoreParent: 'Restore parent branch',
     pin: 'Pin among siblings', unpin: 'Unpin', pinned: 'Pinned',
     locked: 'Preferences unavailable. Original data preserved.', failed: 'Could not save. Check local storage.',
@@ -14,7 +14,7 @@ const labels = {
   zh: {
     toolbar: '工作区显示', main: '在用', hidden: '已隐藏', undo: '撤销',
     locate: '定位当前会话', session: '个会话',
-    collapse: '全部收起', expand: '全部展开', fold: '收起', unfold: '展开',
+    collapse: '全部收起', expand: '全部展开',
     hide: '隐藏此分支', restore: '恢复此分支', restoreParent: '恢复上级分支',
     pin: '同级置顶', unpin: '取消置顶', pinned: '已置顶',
     locked: '偏好暂不可用，已保留原数据', failed: '保存失败，请检查本地存储',

@@ -106,17 +106,6 @@
   color: var(--wd-ink);
   transition: background-color 140ms ease;
 }
-[data-wd-root] .wd-disclosure {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--wd-muted);
-}
-[data-wd-root] .wd-disclosure svg:first-child { transition: transform 140ms ease; color: var(--wd-muted); }
-[data-wd-root] [aria-expanded=true] > .wd-disclosure svg:first-child { transform: rotate(90deg); }
-[data-wd-root] [data-current] > .wd-disclosure { color: var(--wd-accent); }
-[data-wd-root] .wd-disclosure svg:last-child { fill: color-mix(in srgb, currentColor 9%, transparent); }
 [data-wd-root] [data-wd-row][data-current] { font-weight: 600; }
 [data-wd-root] [data-wd-row][data-current=yes] {
   background-color: var(--wd-tint);
@@ -163,18 +152,15 @@
   [data-wd-root] .wd-segment { padding-inline: 3px; gap: 4px; }
   [data-wd-root] .wd-tools { padding-inline: 1px; }
   [data-wd-root] [data-wd-row] { gap: 5px; padding-inline-start: calc(4px + min(14cqi, var(--dsh-workspace-indent, 0px))); }
-  [data-wd-root] .wd-disclosure { gap: 2px; }
 }
 @container workspace-display (max-width: 254px) {
   [data-wd-root] .wd-segment b { display: none; }
   [data-wd-root] .wd-bar { gap: 1px; }
   [data-wd-root] .wd-tool { width: 25px; }
-  [data-wd-root] [data-wd-row]:is(:hover,:focus-within) .wd-disclosure svg:last-child { display: none; }
 }
 @container workspace-display (max-width: 197px) {
   [data-wd-root] .wd-bar { flex-wrap: wrap; justify-content: flex-end; }
   [data-wd-root] .wd-switch { flex-basis: 100%; }
-  [data-wd-root] .wd-disclosure svg:last-child { display: none; }
 }
 @media (pointer:coarse) {
   [data-wd-root] [data-wd=pin] { min-width: 32px; }
@@ -182,7 +168,7 @@
   [data-wd-root] :is(.wd-tool,.wd-segment,[data-wd-row]) { min-height: 36px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  [data-wd-root] :is(.wd-segment,.wd-tool,[data-wd-row]), [data-wd-root] .wd-disclosure svg:first-child { transition: none; }
+  [data-wd-root] :is(.wd-segment,.wd-tool,[data-wd-row]) { transition: none; }
   [data-wd-root] .wd-status[data-status=running] svg { animation: none; }
 }
 @media (forced-colors:active) {
