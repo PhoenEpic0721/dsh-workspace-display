@@ -6,7 +6,7 @@
 
 目前只适配 Windows 桌面版 [DeepSeek Harness 0.4.1 Alpha 1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1)。请保持原生工作区插件开启。若你已经安装过同名插件，先保留旧安装包、插件清单和锁文件，方便恢复。
 
-0.4.1 Alpha 1 请用 `0.4.1-alpha.1.local.8`，原来的隐藏、置顶和开合偏好会继续生效。0.4.0 RC1 请用 [RC1 安装包](https://github.com/PhoenEpic0721/dsh-workspace-display/releases/tag/v0.4.0-rc.1.local.7)。
+0.4.1 Alpha 1 请用 `0.4.1-alpha.1.local.9`，原来的隐藏、置顶和开合偏好会继续生效。0.4.0 RC1 请用 [RC1 安装包](https://github.com/PhoenEpic0721/dsh-workspace-display/releases/tag/v0.4.0-rc.1.local.7)。
 
 升级后，工作区树按 DSH 登记的目录判断父子关系。只有路径大小写不同的两个目录可能从同一分支变成并列的工作区。若某个子工作区重新出现在「在用」，可以单独隐藏它。隐藏只影响列表显示。
 
@@ -26,7 +26,7 @@ pnpm test
 pnpm pack
 ```
 
-最后一行会生成 `local-dsh-workspace-collapse-0.4.1-alpha.1.local.8.tgz`。包名沿用了早期版本的 `@local/dsh-workspace-collapse`。这样升级时 DSH 能认出它是同一个插件。
+最后一行会生成 `local-dsh-workspace-collapse-0.4.1-alpha.1.local.9.tgz`。包名沿用了早期版本的 `@local/dsh-workspace-collapse`。这样升级时 DSH 能认出它是同一个插件。
 
 如果安装依赖时出现 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`，说明依赖还在发布等待期。等报错列出的版本都满足本机等待时间后，重新执行第一条命令即可。保留仓库里的锁文件和现有安装策略。
 

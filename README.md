@@ -68,7 +68,7 @@
 
 ## 怎么装？
 
-当前源码 `0.4.1-alpha.1.local.8` 仅适配 Windows 版 [DSH 0.4.1 Alpha 1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1)。用 **Code → Download ZIP** 下载源码，按照[安装指南](docs/guide.md)生成 `.tgz` 插件包。还在使用 0.4.0 RC1 的用户请保留 [RC1 对应的安装包](https://github.com/PhoenEpic0721/dsh-workspace-display/releases/tag/v0.4.0-rc.1.local.7)。
+当前源码 `0.4.1-alpha.1.local.9` 仅适配 Windows 版 [DSH 0.4.1 Alpha 1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1)。用 **Code → Download ZIP** 下载源码，按照[安装指南](docs/guide.md)生成 `.tgz` 插件包。还在使用 0.4.0 RC1 的用户请保留 [RC1 对应的安装包](https://github.com/PhoenEpic0721/dsh-workspace-display/releases/tag/v0.4.0-rc.1.local.7)。
 
 已在独立 Chrome 中用虚构会话验证四种组头状态、置顶、隐藏、恢复、撤销、分批搜索、归档筛选，以及安装目录确认的取消和继续两条路径。真实桌面、会话和多插件界面组合仍需验证。建议先拿测试工作区试用。
 

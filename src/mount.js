@@ -50,7 +50,9 @@ export function mount(ctx, config, require, original, adapted, css) {
         console.warn('[dsh-workspace-collapse] rendering failed, restored native workspace')
       }
       render() {
-        return h(this.state.failed || runtime.disposed || !this.props.wide ? native : Browser, this.props)
+        // Native search requests are monotonic. A remount on collapse replays
+        // the last request, discards the query and expands the sidebar again.
+        return h(this.state.failed || runtime.disposed ? native : Browser, this.props)
       }
     }
     runtime.boundaries = new Set()

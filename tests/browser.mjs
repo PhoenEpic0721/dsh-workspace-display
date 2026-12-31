@@ -187,7 +187,32 @@ try {
     assert.equal(await search.evaluate('document.body.innerText.includes("正文needleA")'), mode==='show')
     assert.equal(await search.evaluate('document.body.innerText.includes("正文cancelme")'),false)
   }
+  // The native request counter stays nonzero after a search. Remounting the
+  // browser on a width change would replay the request and reopen the rail.
+  const resizeSidebar = async wide => {
+    await search.evaluate('demo.props.wide='+wide+';demo.props.collapsed='+!wide+';demo.render()')
+    await search.until('!!document.querySelector("[data-wd-root]")==='+wide)
+    await search.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+    assert.equal(await search.evaluate('window.expandCalls'),0,'width switch replayed an old search')
+  }
+  await search.evaluate('window.expandCalls=0;demo.props.expandSidebar=()=>{window.expandCalls++}')
+  await resizeSidebar(false)
+  assert.equal(await search.evaluate('!!document.querySelector(".wd-bar, [data-wd-row]")'),false)
+  await resizeSidebar(true)
+  assert.equal(await search.evaluate('document.querySelector("input").value'),'needle')
+  await search.evaluate(`document.querySelector('button[aria-label="search.clear"]').click()`)
+  await search.until('!!document.querySelector(".wd-bar")')
+  await resizeSidebar(false)
+  await resizeSidebar(true)
+  assert.equal(await search.evaluate('!!document.querySelector(".wd-bar")'),true)
+  await resizeSidebar(false)
+  await search.evaluate(`document.querySelector('button[aria-label="search.sessions.aria"]').click()`)
+  await search.until('window.expandCalls===1')
+  await search.evaluate('demo.props.wide=true;demo.props.collapsed=false;demo.render()')
+  await search.until('document.activeElement.tagName==="INPUT"')
+  assert.equal(await search.evaluate('window.expandCalls'),1)
   await search.close()
+  console.log('Width changes keep the query, leave closed search closed and accept a new rail search')
   console.log('Native workspace search passed: streamed text, cancellation, continuation and all three archive filters')
   const a = await page('')
   await comparison.close()

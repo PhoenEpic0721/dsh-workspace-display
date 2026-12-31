@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-workspace-collapse",
-  "version": "0.4.1-alpha.1.local.8",
+  "version": "0.4.1-alpha.1.local.9",
   "packageManager": "pnpm@11.25.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",

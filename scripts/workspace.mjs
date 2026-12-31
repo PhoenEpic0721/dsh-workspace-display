@@ -77,10 +77,10 @@ export function adapt(bytes, require) {
   replace(render, 'const wd=bridge.useSidebar({workspaceTree,workspaces,list,groupBy,groupExpansion,currentRowId,revealSessionId,setRevealSessionId,' +
     'visibleIds:react.useMemo(()=>visibleSessionIds(list,archivedSessionIds,archivedFilter),[list,archivedSessionIds,archivedFilter]),archivedOnly:archivedFilter===`only`,' +
     'statuses:useSessionStatus(s=>s),panelActive:usePanelInfo(s=>s.activePanelId!==null),locale:t(`section.workspaces`)});' +
-    'return bridge.wrap(wd,(0,react_jsx_runtime.jsxs)(`div`,{"data-wd-root":"",className:clsx(WorkspaceBrowser_module_css_default.root,')
+    'return bridge.wrap(wd,(0,react_jsx_runtime.jsxs)(`div`,{"data-wd-root":wide?"":undefined,className:clsx(WorkspaceBrowser_module_css_default.root,')
   replace('workspaceActionRequest.workspaceId}`)]})}', 'workspaceActionRequest.workspaceId}`)]}))}')
   const viewport = '(0,react_jsx_runtime.jsxs)(`div`,{ref:wide?bindScrollerRef:'
-  replace(viewport, '!searchExpanded&&react.createElement(bridge.Toolbar),'+viewport)
+  replace(viewport, 'wide&&!searchExpanded&&react.createElement(bridge.Toolbar),'+viewport)
   replace('groupBy===`flat`?(0,react_jsx_runtime.jsx)(FlatList,', 'wd.flat?(0,react_jsx_runtime.jsx)(FlatList,')
   replace('nestWorkspaces:groupBy===`workspace-tree`', 'nestWorkspaces:wd.nested')
   replace('groupExpansion,setGroupExpanded:actions.setGroupExpanded', 'groupExpansion:wd.expanded,setGroupExpanded:wd.fold')

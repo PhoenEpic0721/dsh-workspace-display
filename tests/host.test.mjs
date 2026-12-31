@@ -128,8 +128,11 @@ for (const action of ['unload','conflict','failure','owner removed']) test('life
   const Adapter = entry.component
   assert.notEqual(Adapter, Native)
   const component = new Adapter()
+  component.props = { wide:true }
+  const wideBrowser = component.render().type
+  assert.notEqual(wideBrowser,Native)
   component.props = { wide:false }
-  assert.equal(component.render().type,Native)
+  assert.equal(component.render().type,wideBrowser)
   f.refresh()
   assert.equal(f.menus(),1)
   assert.equal(styles,1)
@@ -138,6 +141,7 @@ for (const action of ['unload','conflict','failure','owner removed']) test('life
   if (action === 'owner removed') { entries.pop();f.refresh() }
   f.dispose()
   f.dispose()
+  assert.equal(component.render().type,Native)
   assert.equal(entry.component,action==='conflict'?Other:Native)
   assert.equal(f.menus(),0)
   assert.equal(events,0)
