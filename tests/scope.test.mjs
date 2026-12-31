@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { defaults } from '../lib/options.js'
 import { decode, readLegacy } from '../src/preferences.js'
-import { expansion, indexWorkspaces, project, summarize } from '../src/model.js'
+import { expansion, project, summarize } from '../src/model.js'
+import { indexWorkspaces } from './native-tree.mjs'
 import { focusAfterMove, scopeFor, sameLane } from '../src/scope.js'
 
 const index = indexWorkspaces([
@@ -49,6 +50,13 @@ test('hidden list keeps hierarchy even if the main view is flat', () => {
   const scope = scopeFor(hidden,['1','3'],false,false)
   assert.equal(scope.parents.get('c'),'b')
   assert.deepEqual(scope.hidden,['b','c'])
+})
+
+test('a visible empty project cannot mask hidden search scope in the flat list', () => {
+  assert.equal(scopeFor(hidden,['3'],false,false).hiddenSessionsOnly,true)
+  assert.equal(scopeFor(hidden,[],false,false).hiddenSessionsOnly,false)
+  assert.equal(scopeFor(hidden,['1','3'],false,false).hiddenSessionsOnly,false)
+  assert.equal(scopeFor(hidden,['stray','2'],false,false).hiddenSessionsOnly,false)
 })
 
 test('excluded or hidden projects cannot win an accordion election', () => {

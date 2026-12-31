@@ -29,15 +29,15 @@ export function controller(React, runtime) {
   const { useMemo, useState, useLayoutEffect, useEffect, useRef } = React
   const { store, options, legacy } = runtime
 
-  return function useSidebar({ workspaces, list, statuses, groupBy, currentRowId, groupExpansion,
+  return function useSidebar({ workspaceTree, workspaces, list, statuses, groupBy, currentRowId, groupExpansion,
     revealSessionId, setRevealSessionId, visibleIds, archivedOnly, panelActive, locale }) {
     const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
     const [region, setRegion] = useState(false)
-    const [temp, setTemp] = useState({})
+    const [temp, setTemp] = useState(null)
     const [drag, setDrag] = useState(null)
     const previous = useRef(new Set())
     const toolbar = useRef(null)
-    const index = useMemo(() => indexWorkspaces(workspaces), [workspaces])
+    const index = useMemo(() => indexWorkspaces(workspaces, workspaceTree), [workspaces, workspaceTree])
     const model = useMemo(() => project(index, state.prefs), [index, state.prefs])
     const tree = groupBy === 'workspace-tree'
     const scope = useMemo(() => scopeFor(model, visibleIds, archivedOnly, tree), [model, visibleIds, archivedOnly, tree])
@@ -60,17 +60,16 @@ export function controller(React, runtime) {
     useEffect(() => {
       if (!options.collapseTransientOnLeave && current !== undefined) previous.current.add(current)
     }, [current])
-    const expanded = useMemo(() => {
-      const values = expansion({ model, parents, scope, prefs: state.prefs, legacy, native: groupExpansion, options,
-        current, reveal, sticky: previous.current, hidden })
-      if (state.locked) Object.assign(values, temp)
-      return values
-    }, [model, scope, parents, state, groupExpansion, current, reveal, hidden, temp])
+    useEffect(() => { if (!state.locked) setTemp(null) }, [state.locked])
+    const expanded = useMemo(() => expansion({ model, parents, scope, prefs: state.prefs, legacy,
+      native: groupExpansion, options, current, reveal, sticky: previous.current, hidden,
+      temporary: state.locked ? temp : undefined,
+    }), [model, scope, parents, state, groupExpansion, current, reveal, hidden, temp])
     const status = useMemo(() => summarize(model, list, statuses, options, scope), [model, list, statuses, scope])
     const active = useMemo(() => branch(parents, current), [parents, current])
     const keys = hidden ? scope.hidden : scope.main
     const desk = {
-      allHidden: !hidden && scope.hidden.length > 0 && !scope.main.length && !archivedOnly,
+      allHidden: !hidden && (flat ? scope.hiddenSessionsOnly : scope.hidden.length > 0 && !scope.main.length),
       clearReveal() { setLastHit(undefined); setRevealSessionId(undefined) },
       locate() { if (current !== undefined) setRevealSessionId(currentRowId) },
       prepareFocus: id => nextFocus(toolbar, model, id),

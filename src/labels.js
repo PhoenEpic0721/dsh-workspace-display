@@ -10,6 +10,7 @@ const labels = {
     updated: 'Display updated', undone: 'Change undone', dropHide: 'Drop to hide', dropRestore: 'Drop to restore',
     unread: 'Unread completion', running: 'Running', waiting: 'Needs input', sessions: 'sessions',
     empty: 'No visible workspaces', show: 'View hidden', failure: 'Unread failure',
+    hiddenArchives: 'All archived sessions are in hidden workspaces.', hiddenSessions: 'All matching sessions are in hidden workspaces.',
   },
   zh: {
     toolbar: '工作区显示', main: '在用', hidden: '已隐藏', undo: '撤销',
@@ -22,6 +23,7 @@ const labels = {
     updated: '显示设置已更新', undone: '已撤销', dropHide: '松开以隐藏', dropRestore: '松开以恢复',
     unread: '完成未读', running: '运行中', waiting: '等待处理', sessions: '个会话',
     empty: '没有在用的工作区', show: '查看已隐藏', failure: '失败未读',
+    hiddenArchives: '归档会话都在已隐藏的工作区里', hiddenSessions: '符合筛选条件的会话都在已隐藏的工作区里',
   },
 }
 

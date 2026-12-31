@@ -20,11 +20,15 @@ pnpm pack
 
 构建、宿主和浏览器测试均支持 `--host <依赖所在目录>`。解开插件包后，使用 `node tests/host.mjs --package package` 和 `node tests/browser.mjs --client package/lib/client.js` 复测。仓库不跟踪构建产物 `lib/client.js`。
 
-RC1 的 npm 工作区组件和 Windows 桌面组件相差四组 CSS 类名前缀。`scripts/rc1.mjs` 只接受这两份已核对的文件。用 npm 依赖构建后，运行 `node scripts/build-client.mjs --host <桌面依赖所在目录> --check`，确认生成的客户端逐字节一致。遇到未知组件时先复核上游变更，保留指纹检查。
+0.4.1 Alpha 1 的 npm 工作区组件和 Windows 桌面组件相差四组 CSS 类名前缀。`scripts/workspace.mjs` 只接受这两份已核对的文件。用 npm 依赖构建后，运行 `node scripts/build-client.mjs --host <桌面依赖所在目录> --check`，确认生成的客户端逐字节一致。遇到未知组件时先复核上游变更，保留指纹检查。
 
-### RC1 的原生功能
+### 0.4.1 Alpha 1 的原生功能
 
-核对 [RC1 工作区组件](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.4.0-rc.1/packages/client/ui-workspace/src/client) 时，先看 `rows/Rows.tsx` 的工作区行，再看 `rows/WorkspaceBrowser.tsx` 的分组、搜索和定位逻辑。RC1 相对 Alpha 2 调整了侧栏收起时的滚动条过渡和行间距。保留原生文件夹、箭头、点击切换、搜索请求和单会话操作。插件通过收展回调处理手动偏好、批量操作、撤销和临时展开，避免将临时状态写给 DSH。
+核对 [0.4.1 Alpha 1 工作区组件](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.4.1-alpha.1/packages/client/ui-workspace/src/client) 时，先看 `rows/Rows.tsx` 的工作区行，再看 `rows/WorkspaceBrowser.tsx` 的分组、搜索和定位逻辑。保留原生文件夹、箭头、点击切换、搜索请求和单会话操作。插件通过收展回调支持批量操作、撤销和临时展开，避免将临时状态写给 DSH。
+
+目录规则与待处理类型复用 `tree.ts` 中的 `folderPath`、`owningParentFolder` 和 `visiblePendingKind`。同一路径出现多次时，从候选父级中排除它，避免把子工作区随意分给其中一个。`tests/native-tree.mjs` 从校验过的发行件提取同一组函数做回归。保留原生的路径大小写和分隔符语义。
+
+升级时复核[安装目录确认](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.1-alpha.1/docs/upgrade-guide/v0.4.1-alpha.1/workspace-installation-directory/guide.zh.md)和 [Cordis 生命周期](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.1-alpha.1/docs/upgrade-guide/v0.4.1-alpha.1/cordis-fiber-liveness/guide.zh.md)。构建时校验 `WorkspacePickFlow` 未被改写。浏览器测试用虚构路径验证取消和确认，宿主测试用 `await ctx.use()`、`isReady` 和 `isDisposed` 核对注册和释放。
 
 组头对照测试检查两边使用相同的原生文件夹。菜单测试检查「工作区显示」没有重复的单组收展项。原生搜索的测试覆盖取消旧请求、分批返回、继续加载和归档筛选。
 
@@ -53,7 +57,7 @@ DSH 提供工作区、会话、权限、归档筛选与排序动作。插件从�
 ## 适配新版 DSH
 
 1. 记录官方发布标签、对应桌面组件和 npm 包版本，检查宿主是否已经提供所需的正式插槽。如已提供，优先改用正式接口。
-2. 现有 `scripts/rc1.mjs` 验证完整产物及工作区组件。源码依赖分析使用 Acorn。接入点仍依赖当前产物的特定文本，每个锚点必须唯一。为不同版本单独审查适配器，检查 CSS 模块前缀、菜单触发器、搜索定位、状态来源、权限、排序和卸载。
+2. 现有 `scripts/workspace.mjs` 验证完整产物及工作区组件。源码依赖分析使用 Acorn。接入点仍依赖当前产物的特定文本，每个锚点必须唯一。为不同版本单独审查适配器，检查 CSS 模块前缀、菜单触发器、搜索定位、状态来源、权限、排序和卸载。
 3. 在构建入口、测试、锁文件与 `engines.dsh` 中保持版本一致。只有在审查差异后才能更新指纹。使用 npm 包与桌面组件分别构建并比较输出字节，保留实际打入客户端的上游许可。
 4. 宿主运行时只在宽栏使用插件组件。插槽不唯一、组件无法识别或渲染出错时，应看到原生列表或原有插件的列表。另一个插件若在运行期间替换同一入口，单靠初始检查无法保证兼容，需要复测组合。
 

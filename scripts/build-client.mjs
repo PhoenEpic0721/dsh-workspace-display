@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import { createRequire } from 'node:module'
-import { adapt, version, sha256 } from './rc1.mjs'
+import { adapt, version, sha256 } from './workspace.mjs'
 import { bundle } from './modules.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -16,7 +16,8 @@ const flag = process.argv.indexOf('--host')
 const home = flag > 0 ? path.resolve(process.argv[flag + 1]) : root
 const upstream = path.join(home, peer)
 assert.equal(JSON.parse(fs.readFileSync(path.join(upstream, 'package.json'))).version, version)
-const peerRequire = createRequire(path.join(home, 'package.json'))
+// Parser dependencies belong to this repository, including when reading a desktop host.
+const peerRequire = createRequire(import.meta.url)
 const { browser, body } = adapt(fs.readFileSync(path.join(upstream, 'lib/client.js')), peerRequire)
 
 const result = [

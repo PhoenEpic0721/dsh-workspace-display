@@ -41,7 +41,8 @@ export function components(React, runtime) {
   function Toolbar() {
     const d = useDesk()
     const { strings: t, hidden, state, scope, drag } = d
-    const anyOpen = d.keys.some(id => d.expanded[id])
+    // A child remembered as expanded behind a folded parent is not visible.
+    const anyOpen = d.keys.some(id => !d.parents.has(id) && d.expanded[id])
     const collapse = anyOpen || d.options.accordion
     const disabled = state.locked || !d.keys.length || (d.options.accordion && !anyOpen)
     return h('div', { className: 'wd-tools', ref: d.toolbar },
@@ -55,13 +56,17 @@ export function components(React, runtime) {
       h('div', { className: 'wd-note', role: 'status' }, state.error ? t[state.error] : drag ? (hidden ? t.dropRestore : t.dropHide) : null))
   }
 
-  function Empty() {
+  function Empty({ rowState, onLeaveArchivedOnly, t }) {
     const d = useDesk()
-    return h('div', { className: 'wd-empty' }, icon('hide', 24), d.strings.empty,
-      h('button', { type: 'button', onClick() {
+    const archived = rowState.archivedFilter === 'only'
+    const message = archived ? d.strings.hiddenArchives : d.flat ? d.strings.hiddenSessions : d.strings.empty
+    return h('div', { className: 'wd-empty', 'data-row-key': 'empty' }, icon('hide', 24), message,
+      h('button', { type: 'button', 'data-wd': 'show-hidden', onClick() {
+        d.clearReveal()
         d.setRegion(true)
         d.toolbar.current?.querySelector('[data-wd=hidden]')?.focus()
-      } }, d.strings.show))
+      } }, d.strings.show),
+      archived && h('button', { type: 'button', 'data-wd': 'leave-archives', onClick: onLeaveArchivedOnly }, t('empty.viewOthers')))
   }
 
   function Mark({ group }) {
@@ -73,6 +78,8 @@ export function components(React, runtime) {
     const root = d.model.roots.get(id)
     const inherited = d.hidden && root !== id
     const title = group.sessionCount + ' ' + (group.sessionCount === 1 ? t.session : t.sessions)
+    const restoreName = inherited ? d.model.items.get(root)?.title : group.label
+    const restoreLabel = (inherited ? t.restoreParent : t.restore) + (restoreName ? ' · ' + restoreName : '')
     const pinned = d.model.pinned.has(id)
     const pin = event => {
       event.stopPropagation()
@@ -89,7 +96,7 @@ export function components(React, runtime) {
       state ? h('span', { className: 'wd-status', 'data-status': state, title: t[state], 'aria-label': t[state], role: 'img' }, icon(state, 15))
         : group.sessionCount > 0 && h('span', { className: 'wd-count', title, 'aria-label': title }, group.sessionCount),
       id && !d.hidden && button('pin', (pinned ? t.unpin : t.pin) + ' · ' + group.label, pin, d.state.locked),
-      restoreHere && button('restore', (inherited ? t.restoreParent : t.restore) + ' · ' + group.label, restore, d.state.locked))
+      restoreHere && button('restore', restoreLabel, restore, d.state.locked))
   }
 
   function useRow(group) {

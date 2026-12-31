@@ -111,7 +111,8 @@ window.runFixture = () => {
     useSessionAccess: () => true, useWorkspaceAccess: () => true, useStore: fn => fn(view),
     actions: { setGroupExpanded: () => { throw Error('Native expansion was changed') },
       retainAccountKeys: keys => { if (!keys.includes('old')) throw Error('Lost hidden membership') },
-      setSessionOrder: noop, syncSessionOrders: noop, setOrderBy: noop, setGroupBy: noop, setArchivedFilter: noop },
+      setSessionOrder: noop, syncSessionOrders: noop, setOrderBy: noop, setGroupBy: noop,
+      setArchivedFilter(filter) { view.archivedFilter = filter; render() } },
     useWorkspaceActionRequest: fn => fn(null), useContextMenu: () => trigger,
     useContextMenuOpener: fn => fn(null), useDirectoryFlow: fn => fn(false), useHostInfo: fn => fn({ home: '/demo' }),
     useHeaderActionCount: fn => fn(0), useShortcuts: fn => fn([]),
@@ -146,6 +147,21 @@ window.runFixture = () => {
       ? React.createElement('button', { type:'button',style:{width:24,height:24},'aria-label':values.label,
           onClick(event) { event.stopPropagation(); menus.push(values.target.value.workspaceId) } }, '···') : null,
     t: (key, params) => values[key] ?? (params?.n ? String(params.n) + (en ? 'm' : ' 分钟') : key),
+  }
+  if (params.has('directory')) {
+    window.requests = []
+    props.useHeaderActionCount = fn => fn(1)
+    props.renderSlot = (name, options) => {
+      if (name === 'sidebar.workspaces.header.action') window.adopt = options.addWorkspace
+      return null
+    }
+    props.createWorkspace = async request => {
+      window.requests.push(request)
+      if (!request.acceptInstallationDirectory) throw Object.assign(new Error('Test directory'), {
+        name:'WorkspaceCreateError', rpcError:{code:'workspace/installation-directory'},
+      })
+      return {workspaceId:'simulated'}
+    }
   }
   const root = ReactDOM.createRoot(document.getElementById('host'))
   const render = () => root.render(React.createElement(entry.component, props))

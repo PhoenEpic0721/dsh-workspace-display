@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { branch, expansion, flatOrder, indexWorkspaces, normalizePath, project, setExpanded, setFlag, summarize } from '../src/model.js'
+import { branch, expansion, flatOrder, project, setExpanded, setFlag, summarize } from '../src/model.js'
+import { indexWorkspaces, native } from './native-tree.mjs'
 import { defaults } from '../lib/options.js'
 import { decode, readLegacy } from '../src/preferences.js'
 
 const rows = [
   { workspaceId: 'c', path: 'C:/A/B/c', sessionIds: ['child'] },
   { workspaceId: 'a', path: 'C:/A', sessionIds: ['one'] },
-  { workspaceId: 'b', path: 'c:/a/B', sessionIds: ['two'] },
+  { workspaceId: 'b', path: 'C:/A/B', sessionIds: ['two'] },
   { workspaceId: 'd', path: 'C:/Apple', sessionIds: ['other'] },
 ]
 const index = indexWorkspaces(rows)
@@ -16,10 +17,17 @@ const model = project(index, prefs)
 const legacy = readLegacy(null)
 const args = { model, parents: model.parents, prefs, legacy, native: {}, options: defaults, hidden: false }
 
-for (const [input, expected] of [
-  ['C:\\Code\\App\\..\\Main\\', 'c:/code/main'], ['//Team/Docs/A/../..', '//team/docs'],
-  ['/Ab/C/./d/../', '/Ab/C'], ['C:/', 'c:/'], ['/../', '/'], [null,''],
-]) test('normalize ' + input, () => assert.equal(normalizePath(input), expected))
+for (const [parent, child, nested] of [
+  ['C:\\Code\\App\\', 'C:/Code/App/Main', true], ['//Team/Docs', '//Team/Docs/X', true],
+  ['/Ab/C', '/Ab/C/d', true], ['C:/', 'C:/a', true], ['/', '/root', true],
+  ['/Ab', '/Ab\\C/d', false], ['C:/Code', 'C:/code/App', false], ['D:/', 'd:/X', false],
+  ['C:/a/b', 'C:/a/b2', false], ['C:/a', 'C:/a/', false],
+]) test('respect DSH directory identity for ' + child, () => {
+  const x = indexWorkspaces([{workspaceId:'p',path:parent},{workspaceId:'c',path:child}])
+  assert.equal(native.owningParentFolder(child,[parent]) !== undefined, nested)
+  assert.equal(x.parents.has('c'),nested)
+  assert.equal(project(x,{...prefs,hidden:['p']}).roots.has('c'),nested)
+})
 
 test('parent selection ignores stream order and sibling prefixes', () => {
   assert.deepEqual([...branch(index.parents,'c')], ['c','b','a'])
@@ -28,14 +36,14 @@ test('parent selection ignores stream order and sibling prefixes', () => {
 })
 
 test('duplicate identities, missing rows and ambiguous paths cannot steal children', () => {
-  const x = indexWorkspaces([...rows, null, {}, rows[0], { workspaceId:'e', path:'c:/a/b' }])
+  const x = indexWorkspaces([...rows, null, {}, rows[0], { workspaceId:'e', path:'C:\\A\\B\\' }])
   assert.equal(x.items.size,5)
   assert.equal(x.parents.get('c'),'a')
 })
 
 test('roots, case and UNC server boundaries', () => {
   const x = indexWorkspaces(['/','/App','/app/X','D:/','d:/X','//h/p','//h/p/X','//h/q'].map(path => ({ workspaceId:path, path })))
-  assert.deepEqual([...x.parents], [['/App','/'],['/app/X','/'],['d:/X','D:/'],['//h/p/X','//h/p']])
+  assert.deepEqual([...x.parents], [['/App','/'],['/app/X','/'],['//h/p','/'],['//h/p/X','//h/p'],['//h/q','/']])
 })
 
 test('1000 levels project iteratively', () => {
@@ -139,6 +147,28 @@ test('unread failure beats success and ongoing work, an input request wins over 
   assert.equal(summarize(model,{byId:{}},states,defaults).get('a'),3)
   states.set('child',{pendingInteraction:{kind:'plan-review'}})
   assert.equal(summarize(model,{byId:{}},states,defaults).get('a'),4)
+})
+
+test('a failure that is no longer unread cannot mask live work', () => {
+  const states = new Map([['one',{completionFailed:true,completionUnread:false}],['child',{running:true}]])
+  assert.equal(summarize(model,{byId:{}},states,defaults).get('a'),2)
+  states.delete('child')
+  assert.equal(summarize(model,{byId:{}},states,defaults).size,0)
+})
+
+test('explicit native folds survive following a session, but not a direct reveal', () => {
+  const frozen = { ...args, current:'c', native:Object.freeze({a:false,c:false}) }
+  assert(!expansion(frozen).a && !expansion(frozen).c)
+  assert(expansion({...frozen,reveal:'c'}).a)
+  assert(expansion({...frozen,prefs:setExpanded(prefs,['a'],true)}).a)
+})
+
+test('read-only accordion folds stay scoped and never block a direct reveal', () => {
+  const options = {...defaults,accordion:true}
+  const state = {...args, current:'c', temporary:{b:false}, options}
+  assert(!expansion(state).b)
+  assert(expansion({...state,reveal:'c'}).b)
+  assert(!expansion(state).b)
 })
 
 test('summary is a fallback, never an override for an explicit stopped status', () => {

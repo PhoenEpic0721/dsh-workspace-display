@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { once } from 'node:events'
 import { stripTypeScriptTypes } from 'node:module'
-import { desktopSource } from '../scripts/rc1.mjs'
+import { desktopSource } from '../scripts/workspace.mjs'
 import { verifyZoom } from './zoom.mjs'
 import { captureGroupStatus } from './group-status.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -130,7 +130,7 @@ async function preview({ send, evaluate }) {
     style.textContent = 'body{background:#e9edf4;padding:24px 32px;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif;color:#273347}header{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:600}header span{margin-left:auto;font-size:14px;color:#56647c;font-weight:500}main{display:flex;justify-content:space-between;margin-top:24px}figure{margin:0}figure img{display:block;border-radius:14px;box-shadow:0 0 0 1px #13284c0e,0 8px 16px -8px #25467824}figcaption{margin-top:13px;color:#58677e}'
     document.head.append(style)
     const header = document.createElement('header')
-    header.innerHTML = '<img width="34" height="34" src="${logo}">Workspace Display<span>DSH 0.4.0 RC1</span>'
+    header.innerHTML = '<img width="34" height="34" src="${logo}">Workspace Display<span>DSH 0.4.1 Alpha 1</span>'
     const main = document.createElement('main')
     document.body.append(header, main)
     for (const item of ${JSON.stringify(examples)}) {
@@ -151,6 +151,21 @@ try {
   await once(browser,'spawn')
   const comparison = await page('?summary', await startupPage())
   await captureGroupStatus(comparison, output)
+  // Exercise Alpha 1's real picker and prompt against a memory-only host.
+  const pick = await page('?directory')
+  const folder = '/fixture/install/example'
+  for (const accept of [false,true]) {
+    await pick.evaluate('window.answer = adopt(' + JSON.stringify(folder) + '); void 0')
+    await pick.until('document.body.innerText.includes("installationDirectory.body")')
+    assert.deepEqual(await pick.evaluate('requests.at(-1)'), {path:folder})
+    const action = accept ? 'installationDirectory.proceed' : 'cancel'
+    await pick.evaluate('[...document.querySelectorAll("button")].find(b => b.textContent === "'+action+'").click()')
+    assert.equal(await pick.evaluate('answer'),accept)
+    assert.deepEqual(await pick.evaluate('demo.created'),accept ? [true] : [])
+  }
+  assert.deepEqual(await pick.evaluate('requests'),[{path:folder},{path:folder},{path:folder,acceptInstallationDirectory:true}])
+  await pick.close()
+  console.log('Native installation directory prompt passed for cancel and proceed')
   const search = await page('?stream')
   const typeQuery = async text => {
     await search.evaluate(`document.querySelector('input[placeholder="搜索会话"]').select()`)
@@ -234,6 +249,8 @@ try {
   await run('demo.status("H", {completionUnread:true,completionFailed:true})')
   await until(exists(row('docs')+' [data-status=failure][aria-label="失败未读"]'))
   assert.equal(await run(exists(row('docs')+' [data-status=unread]')),false)
+  await run('demo.status("H", {completionUnread:false,completionFailed:true})')
+  await until('!'+exists(row('docs')+' [data-status]'))
   await run('demo.status("E", {running:false})')
   await until('!'+exists(row('desk')+' [data-status]'))
   await run('demo.status("E", null);demo.status("H", {completionUnread:true})')
@@ -264,6 +281,16 @@ try {
   await until('document.activeElement.dataset.wdRow==="notes"')
   await key('Home')
   await until('document.activeElement.dataset.wdRow==="studio"')
+  // A folded parent can contain a child whose expansion is still remembered.
+  // Expand-all must not demand a second collapse first.
+  await click(row('ui'))
+  await until(exists(row('ui')+'[aria-expanded=true]'))
+  await click(row('studio'))
+  await until(exists('[data-wd=expand]')+' && !'+exists(row('ui')))
+  await click(row('studio'))
+  await until(exists(row('ui')+'[aria-expanded=true]'))
+  await click(row('ui'))
+  await until(exists(row('ui')+'[aria-expanded=false]'))
   await click('[data-wd=collapse]')
   await until('!document.querySelector("[data-row-key][data-wd-row][aria-expanded=true]")')
   const folded = await run('localStorage.getItem(demo.storageKey)')
@@ -312,12 +339,23 @@ try {
   await until(exists(row('ui')+'[aria-expanded=false]'))
   await click('[data-wd=hidden]')
   await until(exists(row('year')+'[aria-level="1"] [data-wd=restore]'))
+  assert.equal(await run('document.querySelector("[data-wd-row=year] [data-wd=restore]").title'), '恢复上级分支 · 旧版探索')
   await send('Emulation.setDeviceMetricsOverride', {width:200, height:516, deviceScaleFactor:1, mobile:false})
   await clickOriginalCenter('year','restore')
   await until(exists(row('year'))+' && '+exists(row('ui')))
   await send('Emulation.setDeviceMetricsOverride', {width:320, height:516, deviceScaleFactor:1, mobile:false})
   await click('[data-wd=undo]')
   await until('!'+exists(row('year')))
+  // The only archived result lives under a hidden parent. Keep both exits available.
+  await run('demo.workspaces.archivedSessionIds=["K"];demo.render()')
+  await until(exists('[data-row-key=empty] [data-wd=show-hidden]'))
+  assert.equal(await run('document.body.innerText.includes("empty.noneArchived")'),false)
+  await click('[data-wd=show-hidden]')
+  await until(exists(row('year')))
+  await click('[data-wd=main]')
+  await until(exists('[data-wd=leave-archives]'))
+  await click('[data-wd=leave-archives]')
+  await until('demo.view.archivedFilter==="default" && '+exists(row('studio')))
   await run('demo.workspaces.archivedSessionIds=[];demo.view.archivedFilter="default";demo.props.useWorkspaceAccess=()=>false;demo.render()')
   await until(exists(row('desk')+'[draggable=false]'))
   assert.equal(await run('document.querySelector("[data-row-key][data-wd-row=desk]").querySelectorAll("button:not([data-wd])").length'),1)
@@ -386,6 +424,12 @@ try {
   await until(exists('[data-wd-root]'))
   await run('localStorage.setItem(demo.storageKey,"broken")')
   await b.until('document.querySelector(".wd-note").textContent.includes("preserved")')
+  await b.evaluate('demo.props.open("A")')
+  await b.until(exists('[data-row-key="session:A"]'))
+  await b.evaluate('document.querySelector("[data-wd-row=studio]").click()')
+  await b.until(exists(row('studio')+'[aria-expanded=false]'))
+  await b.evaluate('document.querySelector("[data-wd=locate]").click()')
+  await b.until(exists('[data-row-key="session:A"]'))
   assert.equal(await b.evaluate('localStorage.getItem(demo.storageKey)'),'broken')
   await run('demo.disposePlugin();void 0')
   await until('!' + exists('[data-wd-root]') + ' && ' + exists('[data-sidebar-workspace-header]'))

@@ -26,7 +26,8 @@ export function scopeFor(model, sessionIds, archivedOnly, tree) {
     keys.add('')
     main.push('')
   }
-  return { sessions, keys, parents, main, hidden, visibleCount }
+  const hiddenSessionsOnly = owners.size > 0 && [...owners].every(id => model.roots.has(id))
+  return { sessions, keys, parents, main, hidden, visibleCount, hiddenSessionsOnly }
 }
 
 // A visible sibling in the same pin partition is the only valid drop target.

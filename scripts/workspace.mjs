@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 
-export const version = '0.4.0-rc.1'
+export const version = '0.4.1-alpha.1'
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
-const fingerprint = 'c249ec61f269e4434ff8c8c07ac42847eee9713354525cba2b11409e927ccbc9'
-const npmFingerprint = 'd101ea70769432e33c76cf24d3d6592d712356b53fdfe313ae06e185309661fc'
+export const fingerprint = 'bd7a789b2ed1719fc3827bc9a31bc146875b179e952f04d7acfda15fa5636369'
+export const npmFingerprint = '549a33af53e55dd4fc1df514fe103a993e6f106914193b03d8aceae3acbba799'
 export const cssPrefixes = { '_G5b-a':'ZOVoma', BG3sLa:'A9_Roa', bhn1Oq:'GAkraW', YDXeBa:'wnFoaW' }
 
-// The two reviewed RC1 builds differ only in CSS module prefixes.
+// The two reviewed builds differ only in CSS module prefixes.
 // Verify the input before mapping, then verify every byte against Windows Desktop.
 export function desktopSource(bytes) {
   const hash = sha256(bytes)
@@ -49,12 +49,16 @@ function browserModule(source, require) {
   }
   const body = statements.filter(node => keep.has(node)).map(code).join('\n')
   assert.doesNotMatch(body, /_deepseek_ai_cordis|_deepseek_ai_dsh_client_store|exports\.apply/)
-  return { browser: code(root), body }
+  // Unit tests exercise the same verified functions that the browser uses.
+  const names = ['folderPath', 'owningParentFolder', 'visiblePendingKind']
+  const tree = names.map(name => code(declarations.get(name))).join('\n')
+  const helpers = '{' + names.join(',') + '}'
+  return { browser: code(root), body, tree, helpers, picker: code(declarations.get('WorkspacePickFlow')) }
 }
 
 // Reject ambiguous anchors. Never run the host plugin's apply or stylesheet registry.
 export function adapt(bytes, require) {
-  let { browser, body } = browserModule(desktopSource(bytes), require)
+  let { browser, body, tree, helpers, picker } = browserModule(desktopSource(bytes), require)
   assert.equal(sha256(browser), browserHash, 'Unreviewed WorkspaceBrowser')
   function replace(anchor, value) {
     const at = body.indexOf(anchor)
@@ -70,7 +74,7 @@ export function adapt(bytes, require) {
 
   // Keep the original membership, manual order effects, search, menus, guards and dialogs.
   const render = 'return(0,react_jsx_runtime.jsxs)(`div`,{className:clsx(WorkspaceBrowser_module_css_default.root,'
-  replace(render, 'const wd=bridge.useSidebar({workspaces,list,groupBy,groupExpansion,currentRowId,revealSessionId,setRevealSessionId,' +
+  replace(render, 'const wd=bridge.useSidebar({workspaceTree,workspaces,list,groupBy,groupExpansion,currentRowId,revealSessionId,setRevealSessionId,' +
     'visibleIds:react.useMemo(()=>visibleSessionIds(list,archivedSessionIds,archivedFilter),[list,archivedSessionIds,archivedFilter]),archivedOnly:archivedFilter===`only`,' +
     'statuses:useSessionStatus(s=>s),panelActive:usePanelInfo(s=>s.activePanelId!==null),locale:t(`section.workspaces`)});' +
     'return bridge.wrap(wd,(0,react_jsx_runtime.jsxs)(`div`,{"data-wd-root":"",className:clsx(WorkspaceBrowser_module_css_default.root,')
@@ -112,18 +116,20 @@ export function adapt(bytes, require) {
   // Spreading custom props before getTriggerProps silently discards arrow keys.
   replace('displayTitle:label}},void 0,menuOpener),draggable:drag',
     'displayTitle:label}},bridge.useRow(group),menuOpener),draggable:drag')
-  // Keep RC1's folder, chevron and toggle handler intact.
+  // Keep the native folder, chevron and toggle handler intact.
   // Native buttons appear on hover. Keep both the visual and keyboard order stable
   // by putting the always-visible pin/restore target after that action strip.
   const actions = 'className:Rows_module_css_default.rowActions,children:[workspaceMenuTarget'
   replace(actions, '"data-wd-actions":"",'+actions)
   const rowEnd = ']})]});if(row.createdAt===void 0)return ownRow;'
   replace(rowEnd, ']}),react.createElement(bridge.Mark,{group})]});if(row.createdAt===void 0)return ownRow;')
-  // Preserve RC1's request cancellation, streamed results and archive filtering.
+  // Preserve request cancellation, streamed results and archive filtering.
   const start = browser.indexOf('const archivedSearch=')
   const end = browser.indexOf('},[collapsed,normalizedQuery,archivedSearch', start)
   assert(start >= 0 && end > start, 'Native search effect not found')
   const search = browser.slice(start, end)
   assert(search.includes('for await(const frame of frames)') && body.includes(search), 'Native search effect changed')
-  return { browser, body: body + '\nreturn WorkspaceBrowser;' }
+  assert(body.includes(picker) && picker.includes('acceptInstallationDirectory'), 'Native directory confirmation changed')
+  return { browser, body: body + '\nconst workspaceTree=' + helpers + ';return WorkspaceBrowser;',
+    testTree: tree + '\n(' + helpers + ')' }
 }
